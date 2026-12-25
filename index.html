@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OrbitWatch · Asteroid tracker</title>
+  <meta name="description" content="Find an asteroid and replay its encounter with Earth using NASA JPL data.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060a11">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./"><img src="assets/mark.svg" alt="">OrbitWatch</a>
+  <div id="searchBox">
+    <form id="search" role="search">
+      <i data-icon="search"></i>
+      <input id="query" type="search" aria-label="Search asteroids by name or ID" aria-controls="results" aria-expanded="false" placeholder="Search by name or ID" maxlength="60" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </form>
+    <div id="results" class="glass pop" hidden></div>
+  </div>
+  <nav>
+    <button id="upcoming" aria-label="Upcoming approaches" title="Upcoming approaches" aria-expanded="false"><i data-icon="calendar"></i><span>Upcoming</span><i data-icon="down"></i></button>
+    <button class="icon" id="guide" aria-label="About OrbitWatch" title="How to use OrbitWatch"><i data-icon="info"></i></button>
+  </nav>
+  <div id="approaches" class="glass pop" hidden></div>
+</header>
+<main>
+  <div id="space" aria-label="Interactive 3D asteroid map. Drag to rotate. Scroll or pinch to zoom." tabindex="0">
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <canvas id="grid"></canvas>
+    <div id="planet"><canvas id="earth"></canvas></div>
+    <canvas id="paths"></canvas>
+    <button id="target" aria-label="Show selected asteroid" hidden>
+      <span class="beacon"></span><span id="targetName"></span>
+    </button>
+  </div>
+  <div class="switch glass" role="group" aria-label="View">
+    <button id="near" aria-pressed="true"><i data-icon="globe"></i>Earth view</button>
+    <button id="far" aria-pressed="false"><i data-icon="solar"></i>Solar system</button>
+    <button id="now" aria-pressed="false" title="Track the current UTC position" hidden><span></span>Now</button>
+    <div id="freshness" role="status"></div>
+  </div>
+  <div class="mapTools">
+    <div class="glass">
+      <button class="icon" id="closer" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button>
+      <button class="icon" id="further" title="Zoom out (-)" aria-label="Zoom out"><i data-icon="minus"></i></button>
+    </div>
+    <button class="icon glass" id="home" title="Reset view (R)" aria-label="Reset view"><i data-icon="focus"></i></button>
+  </div>
+  <button id="scale" class="glass" aria-pressed="false" title="Switch between enlarged Earth and true scale"><i data-icon="scale"></i><span>Earth enlarged</span></button>
+  <div id="notice" class="glass" role="status">Loading trajectory…</div>
+  <aside class="glass" id="inspector" aria-label="Asteroid details" hidden>
+    <div class="identity">
+      <canvas id="rock" aria-hidden="true"></canvas>
+      <div class="eyebrow"><span></span>Asteroid</div>
+      <h1 id="name"></h1>
+      <div id="designation"></div>
+      <button id="dismiss" class="icon" aria-label="Hide details" title="Hide details"><i data-icon="close"></i></button>
+    </div>
+    <button id="mobileExpand" aria-label="Toggle asteroid details" aria-expanded="false"><span></span><i data-icon="up"></i></button>
+    <section class="distance">
+      <h2>Distance from Earth</h2>
+      <div class="reading"><strong id="km"></strong> <span>km</span></div>
+      <div class="ld" id="ld"></div>
+      <button id="plot" title="Select time on distance chart" aria-label="Jump to closest approach or select a point on the distance chart"><canvas id="chart"></canvas></button>
+    </section>
+    <dl>
+      <div><dt><i data-icon="calendar"></i>Closest approach</dt><dd id="when"></dd></div>
+      <div><dt><i data-icon="route"></i>Miss distance</dt><dd id="miss"></dd></div>
+      <div><dt><i data-icon="speed"></i><span id="speedLabel">Speed at pass</span></dt><dd id="speed"></dd></div>
+      <div title="Geocentric right ascension and declination at the selected time, J2000"><dt><i data-icon="crosshair"></i>Sky position</dt><dd id="direction"></dd></div>
+      <div><dt><i data-icon="diameter"></i><span id="sizeLabel">Diameter</span></dt><dd id="diameter"></dd></div>
+      <div><dt><i data-icon="orbit"></i>Orbit class</dt><dd id="className"></dd></div>
+    </dl>
+    <a id="source" target="_blank" rel="noopener">View on NASA JPL <i data-icon="external"></i></a>
+  </aside>
+  <button id="restore" class="glass" hidden><i data-icon="orbit"></i><span></span><i data-icon="right"></i></button>
+</main>
+<footer id="timeline" class="glass">
+  <div id="controls">
+    <button id="prev" title="Back 10 minutes" aria-label="Back 10 minutes"><i data-icon="back"></i></button>
+    <button id="play" aria-label="Play"><i data-icon="play"></i></button>
+    <button id="next" title="Forward 10 minutes" aria-label="Forward 10 minutes"><i data-icon="next"></i></button>
+    <div id="rateBox">
+      <button id="rate" title="Playback speed" aria-expanded="false"><span>60×</span><i data-icon="down"></i></button>
+      <div class="glass" id="rates" hidden></div>
+    </div>
+  </div>
+  <div id="clock"><strong id="date"></strong><span id="time"></span> <small>UTC</small></div>
+  <div class="scrubber">
+    <canvas id="ruler"></canvas>
+    <input id="seek" type="range" min="0" max="10000" value="5000" aria-label="Encounter time">
+  </div>
+  <button id="jump" title="Jump to closest approach"><i data-icon="crosshair"></i><span>Closest approach</span></button>
+</footer>
+<dialog id="about" class="glass">
+  <form method="dialog"><button aria-label="Close guide" class="icon"><i data-icon="close"></i></button></form>
+  <h2>Explore an encounter</h2>
+  <p>Search for a name or number, or select a pass from Upcoming. Drag to rotate and scroll or pinch to zoom. All times are UTC.</p>
+  <p>Now follows the current time using NASA JPL’s predicted positions. The clock advances every second. OrbitWatch checks for new data every 30 minutes while tracking. Scrubbing or playing switches to simulation. Choose Closest approach to replay the encounter.</p>
+  <p>Search prioritizes the next pass within ten lunar distances in the next 30 days. Otherwise it shows the closest pass within half an astronomical unit over the next 80 years.</p>
+  <h3>Earth view</h3>
+  <p>The bright path shows where the asteroid has been. Dashes show where it goes next. The marker follows interpolated JPL positions. A path across the disk can pass in front of or behind Earth. Switch to true scale to compare distances.</p>
+  <p>Each pass opens at the same camera angle. Sky position gives the direction from Earth’s centre at the selected time, in right ascension and declination (J2000). The globe’s orientation is illustrative.</p>
+  <h3>Solar system</h3>
+  <p>The amber ellipse estimates the orbit at JPL’s reference date. The marker follows the encounter, so it can sit off the ellipse or overlap Earth at this scale. Planet sizes, asteroid shapes and lighting are illustrative. Select All planets to zoom out.</p>
+  <h3>Reading the numbers</h3>
+  <p>Distances are measured from Earth’s centre. One lunar distance equals 384,400 km. Miss distance refers to closest approach. Diameter ranges are estimates based on brightness. A close pass does not imply an impact.</p>
+  <p id="catalogTime"></p>
+  <p class="credits">Data from <a href="https://ssd.jpl.nasa.gov/" target="_blank" rel="noopener">NASA JPL</a>. Graphics with <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> and adapted <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> textures under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+</dialog>
+<noscript>Enable JavaScript to explore asteroid paths.</noscript>
+</body>
+</html>

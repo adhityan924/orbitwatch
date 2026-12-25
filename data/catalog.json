@@ -1,0 +1,217 @@
+{
+  "asOf": "2026-12-22",
+  "items": [
+    {
+      "id": "99942",
+      "name": "Apophis",
+      "date": "2029-04-13T21:45:04Z",
+      "distance": 38011.459,
+      "speed": 7.422539,
+      "featured": true,
+      "diameter": 340,
+      "className": "Aten",
+      "pha": true,
+      "aliases": [
+        "2004 MN4"
+      ]
+    },
+    {
+      "id": "101955",
+      "name": "Bennu",
+      "date": "2060-09-23T00:35:18Z",
+      "distance": 749161.508,
+      "speed": 6.187289,
+      "featured": true,
+      "diameter": 484.44,
+      "aliases": [
+        "1999 RQ36"
+      ],
+      "className": "Apollo",
+      "pha": true
+    },
+    {
+      "id": "433",
+      "name": "Eros",
+      "date": "2056-01-24T11:01:47Z",
+      "distance": 22407094.671,
+      "speed": 5.820758,
+      "featured": true,
+      "diameter": 16840.0,
+      "aliases": [
+        "A898 PA"
+      ],
+      "className": "Amor",
+      "pha": false
+    },
+    {
+      "id": "25143",
+      "name": "Itokawa",
+      "date": "2071-04-09T09:25:03Z",
+      "distance": 4066292.14,
+      "speed": 5.629875,
+      "featured": true,
+      "diameter": 330.0,
+      "aliases": [
+        "1998 SF36"
+      ],
+      "className": "Apollo",
+      "pha": true
+    },
+    {
+      "id": "162173",
+      "name": "Ryugu",
+      "date": "2076-12-06T05:41:22Z",
+      "distance": 1561925.967,
+      "speed": 4.466098,
+      "featured": true,
+      "diameter": 896.0,
+      "aliases": [
+        "1999 JU3"
+      ],
+      "className": "Apollo",
+      "pha": true
+    },
+    {
+      "id": "4179",
+      "name": "Toutatis",
+      "date": "2069-11-05T15:48:28Z",
+      "distance": 2969320.623,
+      "speed": 8.406388,
+      "featured": true,
+      "diameter": 5400.0,
+      "aliases": [
+        "1989 AC"
+      ],
+      "className": "Apollo",
+      "pha": true
+    },
+    {
+      "id": "2026 YO1",
+      "name": "2026 YO1",
+      "date": "2026-12-23T18:43:14Z",
+      "distance": 958652.034,
+      "speed": 5.985498,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        6.2,
+        13.8
+      ]
+    },
+    {
+      "id": "2026 YG",
+      "name": "2026 YG",
+      "date": "2026-12-23T22:38:01Z",
+      "distance": 3132147.958,
+      "speed": 7.434227,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        10.0,
+        22.4
+      ]
+    },
+    {
+      "id": "2026 YP",
+      "name": "2026 YP",
+      "date": "2026-12-27T10:04:07Z",
+      "distance": 543232.97,
+      "speed": 2.322124,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        3.5,
+        7.8
+      ]
+    },
+    {
+      "id": "2026 XO9",
+      "name": "2026 XO9",
+      "date": "2026-12-30T05:38:41Z",
+      "distance": 2886840.296,
+      "speed": 10.465076,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        31.4,
+        70.2
+      ]
+    },
+    {
+      "id": "2026 XP5",
+      "name": "2026 XP5",
+      "date": "2027-01-03T14:03:59Z",
+      "distance": 835896.915,
+      "speed": 7.214853,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        20.9,
+        46.7
+      ]
+    },
+    {
+      "id": "2014 BP",
+      "name": "2014 BP",
+      "date": "2027-01-13T15:42:10Z",
+      "distance": 3316405.387,
+      "speed": 10.41815,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        25.4,
+        56.8
+      ]
+    },
+    {
+      "id": "2024 RR14",
+      "name": "2024 RR14",
+      "date": "2027-01-13T19:23:08Z",
+      "distance": 3225259.351,
+      "speed": 8.048714,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        104.8,
+        234.4
+      ]
+    },
+    {
+      "id": "2025 AK3",
+      "name": "2025 AK3",
+      "date": "2027-01-17T15:43:28Z",
+      "distance": 2506861.267,
+      "speed": 7.022021,
+      "featured": false,
+      "diameter": null,
+      "aliases": [],
+      "className": "Apollo",
+      "pha": false,
+      "sizeRange": [
+        15.5,
+        34.7
+      ]
+    }
+  ]
+}
