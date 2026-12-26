@@ -34,6 +34,8 @@ The server makes no requests at startup. `GET /api/catalog` returns the saved li
 
 The fields `date`, `distance` and `speed` describe the selected encounter. A live search prioritizes the first pass within ten lunar distances in the next 30 days. Otherwise it selects the closest future Earth pass within 0.5 AU over the next 80 years. The current speed displayed in Now mode comes from the change in interpolated position over ten seconds. `GET /api/asteroid?q=99942&fresh=1` returns a replay centred on that pass. It reuses the live orbital and encounter data within the same cache window and requests separate Horizons samples. A normal search uses a saved match first and checks JPL for other names when enabled.
 
+Each new live search checks the cached predictions against the current UTC time. For example, a pass at 10:04:07 UTC still qualifies at that second. At 10:04:08 the same search selects another qualifying pass or returns HTTP 404 if none remain. The original `checkedAt` time stays visible when the gateway reuses cached metadata.
+
 To select an upcoming event, send its designation and exact UTC timestamp as `q` and `date` to `GET /api/asteroid` or `GET /api/now`. This uses the current list even if the object is saved locally. If a prediction changes or the event expires, refresh the list.
 
 ## Reproducing the snapshot

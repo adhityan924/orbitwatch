@@ -210,7 +210,7 @@ def lookup(query, date=None, *, current=False, fresh=False):
         for item in passes["items"]:
             if item["date"] == date and normalize(query) in map(normalize, (item["id"], item["name"])):
                 with SERIAL:
-                    return live_pass(half_hour(datetime.now(timezone.utc)), current, **item)
+                    return live_pass(item["id"], half_hour(datetime.now(timezone.utc)), current, **item)
         raise DataError("This pass is no longer listed. Refresh Upcoming.", 404)
     if current or fresh:
         if not CONTACT:
@@ -237,31 +237,29 @@ def metadata(query, slot):
 
 
 @lru_cache(maxsize=32)
-def live_pass(slot, current, **item):
-    sb, checked = metadata(item["id"], slot)
+def live_pass(query, slot, current, **item):
+    sb, checked = metadata(query, slot)
     if current:
         item = dict(item, trackCenter=date_string(slot.timestamp()))
     return details(dict(item, checkedAt=checked), sb)
 
 
 @lru_cache(maxsize=64)
-def resolve(query, slot):
-    sb, checked = metadata(query, slot)
+def candidate_passes(designation, slot):
+    end = slot.date() + timedelta(days=29220)
+    cad = request_jpl(CAD, des=designation, sort="dist", fullname="true",
+                      **{"date-min": slot.date(), "date-max": end, "dist-max": "0.5"})
+    return encounters(cad)
+
+
+def live_lookup(query, slot, current):
+    sb, _ = metadata(query, slot)
     obj = sb["object"]
     if not obj["kind"].startswith("a"):
         raise DataError("This viewer supports asteroids only.", 404)
-    end = slot.date() + timedelta(days=29220)
-    cad = request_jpl(CAD, des=obj["des"], sort="dist", fullname="true",
-                      **{"date-min": slot.date(), "date-max": end, "dist-max": "0.5"})
-    return select_pass(encounters(cad), checked), sb, checked
-
-
-@lru_cache(maxsize=64)
-def live_lookup(query, slot, current):
-    item, sb, checked = resolve(query, slot)
-    if current:
-        item = dict(item, trackCenter=date_string(slot.timestamp()))
-    return details(dict(item, checkedAt=checked), sb)
+    rows = candidate_passes(obj["des"], slot)
+    item = select_pass(rows, date_string(datetime.now(timezone.utc).timestamp()))
+    return live_pass(query, slot, current, **item)
 
 
 def static_file(path):

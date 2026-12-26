@@ -134,9 +134,9 @@ class JplTests(unittest.TestCase):
     @patch.object(server, "request_jpl")
     @patch.object(server, "parse_vectors")
     def test_now_and_fresh_jump_use_separate_horizons_windows(self, parse, request, clock):
-        self.addCleanup(server.resolve.cache_clear)
+        self.addCleanup(server.candidate_passes.cache_clear)
         self.addCleanup(server.metadata.cache_clear)
-        self.addCleanup(server.live_lookup.cache_clear)
+        self.addCleanup(server.live_pass.cache_clear)
         clock.fromtimestamp = datetime.fromtimestamp
         clock.fromisoformat = datetime.fromisoformat
         clock.now.return_value = datetime(2026, 12, 22, 15, 44, 2, tzinfo=timezone.utc)
@@ -167,6 +167,29 @@ class JplTests(unittest.TestCase):
         self.assertEqual(server.lookup("2026 YP", current=True)["trackCenter"], "2026-12-22T16:00:00Z")
         self.assertEqual(request.call_count, 7)
         self.assertEqual(parse.call_count, 3)
+
+    @patch.object(server, "CONTACT", "configured")
+    @patch.object(server, "datetime", wraps=datetime)
+    @patch.object(server, "request_jpl")
+    @patch.object(server, "details", side_effect=lambda record, sb: record)
+    def test_live_search_reselects_after_a_pass_in_the_same_half_hour(self, details, request, clock):
+        for cache in (server.candidate_passes, server.metadata, server.live_pass):
+            self.addCleanup(cache.cache_clear)
+        request.side_effect = [
+            {"object": {"des": "2026 YP", "kind": "au"}},
+            {"fields": ["des", "jd", "dist", "v_rel"],
+             "data": [["2026 YP", "2461401.920323138", "0.00363128811550881", "2.32212392172884"]]},
+        ]
+        clock.now.return_value = datetime(2026, 12, 27, 10, 4, 7, tzinfo=timezone.utc)
+        live = server.lookup("2026 YP", current=True)
+        self.assertEqual(live["date"], "2026-12-27T10:04:07Z")
+        clock.now.return_value = datetime(2026, 12, 27, 10, 4, 8, tzinfo=timezone.utc)
+        for mode in ({"current": True}, {"fresh": True}):
+            with self.assertRaises(server.DataError) as error:
+                server.lookup("2026 YP", **mode)
+            self.assertEqual(error.exception.status, 404)
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(details.call_count, 1)
 
     def test_close_approach_units_and_epoch(self):
         row = {"des": "2026 YP", "jd": "2461401.920323138", "dist": "0.00363128811550881",
